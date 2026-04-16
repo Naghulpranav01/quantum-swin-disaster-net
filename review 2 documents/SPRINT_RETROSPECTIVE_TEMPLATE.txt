@@ -1,0 +1,114 @@
+Sprint Retrospective - DisasterClassifier Project
+
+Title	What went well	What went poorly	What ideas do you have	How should we take action	Guidelines
+
+DisasterClassifier Sprint 1 Retrospective	This section highlights the successes and positive outcomes from the sprint. It helps the team recognize achievements and identify practices that should be continued.	This section identifies the challenges, roadblocks, or failures that impacted the sprint. It focuses on areas that need improvement or change.	This section is for brainstorming new approaches, tools, or strategies to enhance the team's efficiency, productivity, or project outcomes.	This section outlines specific steps or solutions to address the issues discussed, ensuring continuous improvement in future sprints.	Use this template to conduct meaningful retrospectives. Encourage open and honest feedback from all team members.
+
+Example: All 6 core microservices developed and containerized successfully on schedule. Ensemble model achieved expected 90.87% accuracy on test dataset.	Example: Database schema redesign took 2 additional days (scope creep). Quantum model training environment setup was delayed due to hardware constraints.	Example: Implement infrastructure-as-code (Terraform) to speed up environment setup. Establish dedicated GPU cluster for quantum model training.	Example: Allocate 2 additional days in Sprint 2 for infrastructure setup. Purchase 3 additional GPU nodes by end of month.	Example
+
+Image Classification Model Development	CNN, Quantum, SVM, and Convex-Quantum models all developed and trained successfully. Models met accuracy targets: CNN (68%), Quantum (72%), SVM (76%), Convex-Quantum (88%). Comprehensive unit tests written for all model inference paths. Model versioning system implemented allowing easy rollback.	Quantum model training took 48 hours (exceeds 24-hour target). PennyLane simulator performance slower than expected on complex circuits. Feature engineering phase incomplete for SVM (only 50% features implemented). Integration testing between models delayed due to dependency issues.	Optimize PennyLane circuit depth to reduce training time. Investigate GPU acceleration for quantum simulator. Implement parallel feature engineering for SVM. Create comprehensive API contract documentation for model services.	Add GPU acceleration task to Sprint 2 backlog (3 points). Schedule deep-dive on PennyLane optimization with quantum expert. Assign dedicated developer for SVM feature completion. Establish daily standup for interdependent tasks.	Target: All models > 65% individual accuracy. Production goal: 90%+ ensemble accuracy.
+
+Ensemble Classifier Implementation	Ensemble fusion head trained successfully achieving 90.87% accuracy (2.75% improvement over best single model). Meta-learner converge in acceptable time. Learned weights are interpretable: 15%-CNN, 20%-Quantum, 25%-SVM, 40%-Convex-Quantum. Uncertainty estimation working as designed. Ablation study completed and documented.	Hyperparameter tuning for meta-learner took longer than expected (3 days). Initial ensemble weights were random, required 10+ iterations to converge. Documentation on weight interpretation incomplete until end of sprint. Integration tests revealed minor prediction inconsistencies (<0.5% variance).	Document ensemble weight interpretation and update technical wiki. Implement automated hyperparameter optimization pipeline using Optuna. Create visualization of ensemble contribution by model. Establish baseline performance metrics for future comparisons.	Create wiki page documenting ensemble architecture and weight interpretation by Sprint 2 Day 1. Implement Optuna-based hyperparameter optimization (estimate: 5 points). Add ensemble contribution visualization dashboard (3 points).	Target: Ensemble F1-score > 0.90. Individual model weights should be stable across retraining iterations.
+
+API Development & Integration	FastAPI framework implemented smoothly. REST API endpoints for image submission and result retrieval fully functional. JWT authentication implemented and tested. Rate limiting working correctly. API documentation generated using OpenAPI/Swagger. CORS configuration allows external integrations.	API response times for bulk image export slower than expected (P95 = 2.5 seconds, target < 1 second). Webhook retry logic incomplete - no exponential backoff. Error handling missing for some edge cases (network timeouts, partial failures). Load testing revealed API gateway becomes bottleneck at 150+ RPS.	Implement database query optimization (indexed queries) to improve export speed. Add exponential backoff retry mechanism for webhooks. Comprehensive error handling framework with proper HTTP status codes. Evaluate API gateway replacement (Kong vs Ambassador vs AWS API Gateway).	Allocate 5 points for database query optimization in Sprint 2. Implement webhook retry logic by Sprint 1 Day 8. Assign 3-point task for error handling framework. Schedule API gateway performance evaluation (2 points).	Target: P95 latency < 1 second. Error rate < 0.1%. Support 150+ concurrent requests.
+
+Database Schema & Data Modeling	PostgreSQL schema designed with proper normalization (3NF+). Efficient indexes created for common queries. ER diagram completed and peer-reviewed. Data retention policy defined (90 days raw images, permanent inference results). Redis caching layer implemented for hot data.	Initial schema version required 2 redesigns due to missed relationships (image-submission foreign key, alert-inference link). Index strategy not optimized initially - database queries took 50ms instead of target 5ms. Audit logging schema added mid-sprint (scope creep). Data partitioning strategy for time-series data incomplete.	Implement automated schema migration framework (Alembic/Flyway) for zero-downtime updates. Add comprehensive schema documentation with sample queries. Create database performance monitoring dashboards (Slow Query Log analysis). Establish data modeling review checklist.	Add schema migration framework (3 points, Sprint 2). Complete data partitioning strategy (5 points, Sprint 2). Schedule schema review checklist creation (2 points). Implement slow query monitoring (2 points).	Target: Query P99 latency < 50ms. Schema normalized to 3NF. 0 unplanned schema changes per sprint.
+
+Alert System & Distribution	Alert logic implemented for 4 risk levels (CRITICAL, HIGH, MEDIUM, LOW). SMS and Email notification channels tested. Alert deduplication working (30-minute window). Geolocation-based targeting logic implemented. Webhook integration ready for external systems.	SMS delivery latency higher than expected (average 45 seconds, target < 30 seconds). Email templates incomplete for some alert types. Webhook signature verification logic not implemented. Alert acknowledgment tracking database schema incomplete. Recipient filtering logic needs optimization for large distribution lists.	Implement message queue pre-caching for SMS to reduce latency. Create comprehensive email template library with variables. Add HMAC signature verification for webhook payloads. Optimize recipient filtering with database indexes. Create alert testing framework (dry-run alerts).	Reduce SMS latency investigation (3 points, Sprint 2). Complete email templates (4 points, Sprint 2). Implement webhook signature verification (2 points). Optimize recipient filtering queries (3 points).	Target: SMS delivery < 30 seconds. Email < 60 seconds. Webhook callback < 5 seconds. Alert dedupe window = 30 minutes.
+
+Infrastructure & Deployment	Kubernetes cluster set up with 2 availability zones. Docker containerization completed for all services. CI/CD pipeline partially operational using GitHub Actions. Infrastructure-as-code started with Terraform (basic setup). Load balancer configured with health checks. Monitoring stack (Prometheus, Grafana) deployed.	Kubernetes networking took longer than expected due to DNS issues. Terraform state management not centralized (manual state files). CI/CD pipeline only covers 60% of automated tests (manual QA still required). Container image sizes larger than optimal (700-800 MB, target < 300 MB). Disaster recovery procedures not documented.	Implement multi-tier Docker multi-stage builds to reduce image sizes. Set up Terraform Cloud for centralized state management and team access. Expand CI/CD coverage to 100% of test cases. Create automated disaster recovery testing (quarterly drills). Set up infrastructure cost monitoring and optimization.	Implement multi-stage Docker builds (2 points, Sprint 2). Migrate Terraform state to Terraform Cloud (3 points). Expand CI/CD test coverage to 100% (5 points). Document DR procedures (3 points). Set up cost monitoring (1 point).	Target: Container images < 300 MB. CI/CD coverage = 100%. RTO < 5 min. RPO = 0. Monthly cost < $100K.
+
+Testing & Quality Assurance	56 comprehensive functional test cases written and documented. Unit test coverage achieved 78% (target 80%). Integration tests for API endpoints completed. Performance baseline tests established (latency, throughput). Security testing framework initiated.	Manual QA still required for 40% of functionality (not automated). Test data management inconsistent across environments. Coverage gap in error handling paths (<60% coverage). Performance testing limited to single-region (multi-region testing incomplete). Security audit deferred to Sprint 3.	Implement automated end-to-end testing using Cypress/Playwright. Create test data factory for consistent environment setup. Develop performance testing framework for multi-region load simulation. Conduct security penetration testing in Sprint 2. Establish code review checklist for test quality.	Implement E2E automation framework (5 points, Sprint 2). Create test data factory (3 points, Sprint 2). Set up multi-region performance testing (4 points, Sprint 3). Schedule security audit (5 points, Sprint 2).	Target: Unit test coverage > 80%. Integration test coverage > 85%. E2E test coverage > 70%. 0 critical bugs in production.
+
+Documentation & Knowledge Transfer	API documentation (Swagger/OpenAPI) auto-generated and comprehensive. Architecture document completed with detailed diagrams. Functional requirements document finalized. Model specifications documented with performance metrics. README with setup instructions created.	Architectural decision records (ADRs) not created - rationale for design choices undocumented. Operational runbook incomplete (only 50% of runnable procedures documented). Model training guide outdated (used old dataset location). Team wiki not set up - knowledge scattered across documents.	Set up Confluence wiki for centralized knowledge base. Create ADR template and establish ADR review process. Write comprehensive operational runbook with step-by-step procedures. Create model training & retraining guide with screenshots. Develop troubleshooting guide for common issues.	Create team wiki (Confluence space) by Sprint 2 Day 1 (2 points). Write ADRs for major architecture decisions (3 points). Complete operational runbook (4 points, Sprint 2). Update model training guides (2 points).	Target: > 90% stakeholder documentation coverage. Wiki updated within 24 hours of design changes. ADR created for all major decisions.
+
+Team Collaboration & Communication	Daily standups held consistently. Slack channel created for real-time communication. Sprint planning well-organized. Retrospective format effective. Code review process established with constructive feedback. Weekly sync with stakeholders scheduled.	Time zone differences caused delayed responses on some critical decisions (3-4 hour delays). Some PRs had 2+ days review time (blocking team members). Standup notes not documented - institutional memory lost. Async collaboration tools underutilized. Stakeholder feedback took 1 week to receive (approval slower than expected).	Implement async-first communication culture (Slack threads, recorded standups). Establish PR review SLA (24-hour max). Create shared document for standup notes with action items. Increase stakeholder sync frequency to 2x per week. Implement decision logging system (ADR + decision matrix).	Set up recorded standup archival (1 point). Establish PR review SLA (0 points, policy only). Create async standup template in Wiki (1 point). Increase stakeholder sync to 2x weekly starting Sprint 2 (0 points). Implement decision log (2 points).	Target: PR review time < 24 hours. Standup consistency 100%. Stakeholder feedback turnaround < 2 days.
+
+Training & Onboarding	Onboarding documentation created for new team members. Two team members successfully onboarded. Initial training materials for deployment procedures completed. Model inference debugging guide created. Git workflow documented with examples.	Onboarding took 3-4 days instead of target 2 days. New developers struggled with local environment setup (10+ dependencies). Training materials assumed ML knowledge (not accessible to non-ML background devs). Hardware requirements for development unclear. Disaster recovery procedures not covered in training.	Create automated setup script (one command installation). Develop beginner-friendly ML concepts guide. Create separate documentation tracks for ML and non-ML engineers. Document hardware requirements (CPU, GPU, RAM, disk). Add disaster recovery simulation to onboarding checklist.	Create automated setup script (2 points, Sprint 2). Develop ML concepts guide for all skill levels (3 points, Sprint 2). Document hardware requirements (1 point). Add DR simulation to onboarding (1 point).	Target: Onboarding time < 2 days. New developers productive by day 3. Documentation accessible to all experience levels.
+
+Risk Management & Mitigation	Identified 8 key risks during sprint planning (quantum hardware availability, database performance, model accuracy, data compliance, latency targets, third-party dependencies, cost overruns, regulatory approval). Risk register created. Mitigation strategies documented for high-priority risks.	Risk mitigation execution was reactive (addressed issues only after they occurred). Two unidentified risks surfaced mid-sprint: quantum simulator performance and SMS delivery latency. Risk register not reviewed weekly. Contingency plans documented but not tested. Escalation procedures unclear.	Transition to proactive risk management with weekly risk review. Implement risk-based sprint planning (prioritize items mitigating top risks). Create contingency plan testing schedule (quarterly). Establish clear escalation paths and decision-making authority. Use risk heat map for visualization and tracking.	Schedule weekly risk review meetings starting Sprint 2 (recurring 1 point). Create risk heat map visualization (1 point). Test top-3 contingency plans in Sprint 2 (3 points). Document escalation procedures (1 point).	Target: 0 critical risks (impact + probability > 8) by sprint end. 80%+ mitigation strategy execution. Contingency plans tested quarterly.
+
+Budget & Resources	Budget stayed on track for cloud infrastructure ($18K). Dev team fully allocated. GPU resources obtained as planned. Software licenses (GitHub Enterprise, DataDog, etc.) secured within budget.	Overtime worked by 2 developers due to underestimation of quantum model training time. GPU utilization only 40% (8 of 20 GPUs in use). Dev equipment requests delayed 2 weeks. Budget for paid tools (Terraform Cloud) not allocated in advance.	Implement better capacity planning using historical velocity data. Establish GPU scheduling system to maximize utilization. Create 30-day lead time for equipment/tool procurement. Implement cost optimization reviews (monthly). Track utilization metrics for all paid resources.	Review estimation process for quantum tasks (2 points, Sprint 2). Implement GPU scheduling system (3 points, Sprint 2). Establish procurement timeline (1 point). Schedule monthly cost reviews (recurring). Track resource utilization dashboard (2 points).	Target: Budget variance < 10%. Team utilization 85%+. Equipment delivery SLA < 2 weeks. GPU utilization > 70%.
+
+Sprint Metrics & Goals	Sprint velocity: 65 story points completed (planned 63). Burndown chart mostly smooth. 95% of sprint goals achieved. On-time delivery: 19 of 20 tasks completed by deadline. Defect escape rate: <5% (only 3 bugs found in production by Sprint 2).	Sprint goals changed mid-sprint (scope creep added 8 points of unplanned work). 1 critical task (ensemble integration) not completed (moved to Sprint 2). Initial time estimates were consistently low (tasks averaged 1.3x estimate). Velocity calculated inconsistently (unclear what counts as "done").	Define clear "Definition of Done" (DoD) for all task types. Implement estimation error tracking to improve accuracy. Establish sprint goal freeze (no changes after planning). Create velocity trend chart for capacity planning. Implement lightweight metrics collection process (automated from Jira).	Create DoD checklist (1 point, implement by Sprint 2 Day 1). Track estimation accuracy (0 points, process only). Implement sprint goal freeze policy (0 points, process). Set up velocity trend chart (1 point). Automate metrics collection (2 points).	Target: Sprint goal change rate < 10%. Estimation error < 20%. Velocity trending +5% per sprint. Defect escape < 1%.
+
+Retrospective Action Items Summary	See action items table below for specific decisions and owners.	See action items table below for specific challenges that need addressing.	See action items table below for proposed improvements and experiments.	See action items table below for concrete next steps and responsibilities.	Review and update this table at start of Sprint 2. Track completion percentage weekly.
+
+---
+
+SPRINT RETROSPECTIVE ACTION ITEMS
+
+Action Item #	Category	Description	Priority	Assigned to	Target Sprint	Story Points	Status (Not Started / In Progress / Completed)	Notes
+
+1	Infrastructure	Implement multi-stage Docker builds to reduce image size from 700MB to <300MB	High	DevOps Team	Sprint 2	2	Not Started	Will reduce deployment time and registry costs
+
+2	Infrastructure	Migrate Terraform state to Terraform Cloud for centralized management	High	DevOps Team	Sprint 2	3	Not Started	Current manual state files causing sync issues
+
+3	Database	Implement database query optimization for bulk export (target P95 < 1 sec)	High	Backend Team	Sprint 2	5	Not Started	Export queries currently take 2.5 seconds
+
+4	API	Implement exponential backoff retry logic for webhooks	High	Backend Team	Sprint 1	2	Not Started	Complete before production deployment
+
+5	Models	Optimize PennyLane quantum circuit for faster training	High	ML Team	Sprint 2	3	Not Started	Current training time: 48 hours, target: 24 hours
+
+6	Alerts	Investigate and reduce SMS delivery latency to <30 seconds	High	Backend Team	Sprint 2	3	Not Started	Current average: 45 seconds
+
+7	Testing	Expand CI/CD test coverage to 100% (currently 60%)	High	QA Team	Sprint 2	5	Not Started	Requires writing additional integration tests
+
+8	Documentation	Create team wiki (Confluence) for centralized knowledge	Medium	Tech Lead	Sprint 2	2	Not Started	Implement by Sprint 2 Day 1
+
+9	Documentation	Write architecture decision records (ADRs) for major design choices	Medium	Tech Lead	Sprint 2	3	Not Started	Rationale for ensemble architecture, microservices, etc.
+
+10	Documentation	Complete operational runbook with step-by-step procedures	Medium	SRE Team	Sprint 2	4	Not Started	Currently only 50% complete
+
+11	QA	Implement automated end-to-end testing using Cypress	Medium	QA Team	Sprint 2	5	Not Started	Will reduce manual QA effort by 40%
+
+12	QA	Create test data factory for consistent environment setup	Medium	QA Team	Sprint 2	3	Not Started	Reduce test data setup time from 2 hours to 15 minutes
+
+13	Training	Create automated setup script for new developer onboarding	High	DevOps Team	Sprint 2	2	Not Started	Reduce onboarding time from 3-4 days to 2 days
+
+14	Training	Develop ML concepts guide for non-ML background developers	Medium	ML Team	Sprint 2	3	Not Started	Make documentation accessible to all skill levels
+
+15	Risk Mgmt	Schedule weekly risk review meetings starting Sprint 2	Medium	Program Manager	Sprint 2	1	Not Started	Recurring meeting, 1 hour per week
+
+16	Risk Mgmt	Create risk heat map visualization for tracking and reporting	Medium	Program Manager	Sprint 2	1	Not Started	Heat map showing probability vs impact
+
+17	Cost Mgmt	Review estimation process for quantum model tasks	Medium	Tech Lead	Sprint 2	2	Not Started	Quantum tasks were 2x estimated time
+
+18	Cost Mgmt	Implement GPU scheduling system to maximize utilization	Medium	DevOps Team	Sprint 2	3	Not Started	Currently only 40% GPU utilization
+
+19	Metrics	Define comprehensive "Definition of Done" checklist	High	Tech Lead	Before Sprint 2	1	Not Started	Apply to all task types in Sprint 2
+
+20	Metrics	Set up automated metrics collection from Jira	Medium	DevOps Team	Sprint 2	2	Not Started	Eliminate manual metrics reporting
+
+21	Security	Conduct security penetration testing	High	Security Team	Sprint 2	5	Not Started	Deferred from Sprint 1 due to time constraints
+
+22	Security	Implement HMAC signature verification for webhook payloads	High	Backend Team	Sprint 2	2	Not Started	Required for secure external integrations
+
+23	Team	Establish PR review SLA (24-hour maximum)	Medium	Tech Lead	Sprint 1	1	Not Started	Implement process, 0 story points but critical
+
+24	Team	Create recorded standup archives with searchable transcripts	Low	Tech Lead	Sprint 2	1	Not Started	Preserve institutional knowledge
+
+25	Team	Increase stakeholder sync frequency to 2x per week	Medium	Program Manager	Sprint 2	0	Not Started	Address slow feedback turnaround (currently 1 week)
+
+---
+
+SPRINT REVIEW SIGN-OFF
+
+Scrum Master	Date	Signature/Notes
+
+Development Lead	Date	Signature/Notes
+
+Product Owner	Date	Signature/Notes
+
+Stakeholder Representative	Date	Signature/Notes
+
+---
+
+Notes:
+- Review and discuss each section during retrospective meeting
+- Prioritize action items using MoSCoW method (Must/Should/Could/Won't)
+- Assign owners to each action item and track progress weekly
+- Carry forward incomplete items to next sprint and reassess priorities
+- Celebrate wins and acknowledge team effots
+- Focus on process improvements, not blame
+- Document lessons learned for future reference

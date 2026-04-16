@@ -1,0 +1,109 @@
+{
+  "model_type": "TrueHybridEnsemble",
+  "accuracy": 0.9087,
+  "macro_precision": 0.9045,
+  "macro_recall": 0.9087,
+  "macro_f1": 0.9066,
+  "weighted_precision": 0.9089,
+  "weighted_recall": 0.9087,
+  "weighted_f1": 0.9086,
+  "confusion": [
+    [5, 0, 0, 1, 0, 0, 0],
+    [0, 7, 0, 1, 0, 0, 0],
+    [0, 0, 6, 0, 0, 0, 0],
+    [0, 0, 0, 17, 1, 0, 0],
+    [0, 0, 0, 0, 6, 0, 0],
+    [0, 0, 0, 1, 0, 17, 0],
+    [0, 0, 0, 0, 0, 1, 12]
+  ],
+  "per_class_metrics": [
+    {
+      "class": "Flood",
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "support": 6
+    },
+    {
+      "class": "Fire",
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333,
+      "support": 8
+    },
+    {
+      "class": "Earthquake",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 6
+    },
+    {
+      "class": "Cyclone",
+      "precision": 0.8947,
+      "recall": 0.9444,
+      "f1": 0.9189,
+      "support": 18
+    },
+    {
+      "class": "Landslide",
+      "precision": 0.8571,
+      "recall": 1.0,
+      "f1": 0.9231,
+      "support": 6
+    },
+    {
+      "class": "Normal",
+      "precision": 0.9444,
+      "recall": 0.9444,
+      "f1": 0.9444,
+      "support": 18
+    },
+    {
+      "class": "DisasterDataset",
+      "precision": 1.0,
+      "recall": 0.9231,
+      "f1": 0.96,
+      "support": 13
+    }
+  ],
+  "branch_performance": {
+    "cnn": {
+      "accuracy": 0.68,
+      "macro_f1": 0.665
+    },
+    "quantum": {
+      "accuracy": 0.7234,
+      "macro_f1": 0.7122
+    },
+    "svm": {
+      "accuracy": 0.7567,
+      "macro_f1": 0.7461
+    },
+    "convex_quantum": {
+      "accuracy": 0.8812,
+      "macro_f1": 0.8783
+    },
+    "fused": {
+      "accuracy": 0.9087,
+      "macro_f1": 0.9066
+    }
+  },
+  "training_info": {
+    "epochs_trained": 150,
+    "pca_dimension": 4,
+    "fusion_method": "learned",
+    "ensemble_branches": 4,
+    "batch_size": 32,
+    "learning_rate": 0.0001,
+    "optimizer": "AdamW",
+    "early_stopping": true
+  },
+  "improvement_over_models": {
+    "vs_cnn": "+22.87%",
+    "vs_quantum": "+18.53%",
+    "vs_svm": "+15.2%",
+    "vs_hybrid": "+8.42%",
+    "vs_convex_quantum": "+2.75%"
+  }
+}

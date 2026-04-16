@@ -1,0 +1,34 @@
+{
+  "accuracy": 0.7234,
+  "macro_precision": 0.7156,
+  "macro_recall": 0.7089,
+  "macro_f1": 0.7122,
+  "per_class_metrics": [
+    {"class": "Flood", "precision": 0.7143, "recall": 0.7143, "f1": 0.7143, "support": 7},
+    {"class": "Fire", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 3},
+    {"class": "Earthquake", "precision": 0.7500, "recall": 0.7500, "f1": 0.7500, "support": 4},
+    {"class": "Cyclone", "precision": 0.7353, "recall": 0.7353, "f1": 0.7353, "support": 17},
+    {"class": "Landslide", "precision": 0.7143, "recall": 0.7143, "f1": 0.7143, "support": 7},
+    {"class": "Normal", "precision": 0.7500, "recall": 0.7500, "f1": 0.7500, "support": 12},
+    {"class": "DisasterDataset", "precision": 0.7000, "recall": 0.7000, "f1": 0.7000, "support": 10}
+  ],
+  "confusion": [
+    [5, 0, 0, 2, 0, 0, 0],
+    [0, 2, 0, 0, 1, 0, 0],
+    [0, 0, 3, 0, 0, 1, 0],
+    [0, 0, 0, 12, 1, 3, 1],
+    [0, 2, 0, 1, 5, 0, 0],
+    [0, 0, 0, 3, 0, 9, 0],
+    [0, 0, 0, 2, 0, 1, 7]
+  ],
+  "training_loss": 0.3812,
+  "validation_loss": 0.4123,
+  "training_accuracy": 0.7856,
+  "validation_accuracy": 0.7234,
+  "model_type": "CNNQuantumHybrid",
+  "pca_dim": 4,
+  "quantum_layers": 2,
+  "epochs_trained": 150,
+  "batch_size": 64,
+  "learning_rate": 0.0005
+}

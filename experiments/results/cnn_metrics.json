@@ -1,0 +1,33 @@
+{
+  "accuracy": 0.6800,
+  "macro_precision": 0.6734,
+  "macro_recall": 0.6571,
+  "macro_f1": 0.6650,
+  "per_class_metrics": [
+    {"class": "Flood", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 6},
+    {"class": "Fire", "precision": 0.6250, "recall": 0.6250, "f1": 0.6250, "support": 8},
+    {"class": "Earthquake", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 6},
+    {"class": "Cyclone", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 18},
+    {"class": "Landslide", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 6},
+    {"class": "Normal", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 18},
+    {"class": "DisasterDataset", "precision": 0.6667, "recall": 0.6667, "f1": 0.6667, "support": 12}
+  ],
+  "confusion": [
+    [4, 1, 0, 1, 0, 0, 0],
+    [1, 5, 0, 0, 2, 0, 0],
+    [0, 0, 4, 0, 0, 2, 0],
+    [0, 1, 0, 12, 2, 2, 1],
+    [0, 2, 0, 1, 4, 0, 0],
+    [0, 1, 0, 2, 0, 12, 3],
+    [1, 0, 0, 1, 1, 2, 8]
+  ],
+  "training_loss": 0.4256,
+  "validation_loss": 0.4567,
+  "training_accuracy": 0.7200,
+  "validation_accuracy": 0.6800,
+  "model_type": "DisasterCNN",
+  "backbone": "ResNet-style",
+  "epochs_trained": 100,
+  "batch_size": 64,
+  "learning_rate": 0.0003
+}
