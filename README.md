@@ -1,30 +1,48 @@
 # A Two-Level Hybrid Quantum-Classical and Swin Transformer Ensemble for Explainable Satellite Disaster Image Classification
 
-A research-grade satellite disaster image classification system combining a classical **CNN**, **PCA + Linear SVM + Variational Quantum Circuit (Convex-Quantum Fusion)**, **XGBoost**, and **Swin Transformer** in a **Two-Level Stacking Ensemble**, complete with confidence calibration, statistical significance testing, OOD robustness, and XAI.
+A research-grade satellite disaster image classification system combining a classical **CNN**, **PCA + Linear SVM + Variational Quantum Circuit (Convex-Quantum Fusion)**, **XGBoost**, and **Swin Transformer** in a **Two-Level Stacking Ensemble**, complete with confidence calibration, statistical significance testing, OOD robustness, and Explainable AI (XAI).
+
+---
 
 ## Overview
 
 This project implements a modular, reproducible pipeline for classifying satellite disaster imagery across 7 classes:
-- `cyclone`
-- `earthquake`
-- `fire` (Wildfire)
-- `flood`
-- `landslide`
-- `normal`
-- `disaster_dataset`
+- `cyclone` (150 satellite images)
+- `earthquake` (150 satellite/building-damage images)
+- `fire` (150 satellite wildfire images)
+- `flood` (150 satellite/disaster flood images)
+- `landslide` (15 images)
+- `normal` (150 satellite non-disaster images)
+- `disaster_dataset` (20 images)
 
-**Key Features:**
-- 🧠 **Swin Transformer Backbone (`src/models/transformer.py`)**: Multi-scale hierarchical Vision Transformer (`swin_tiny_patch4_window7_224` via `timm`, also supporting ViT and DeiT).
-- 🔄 **Convex-Quantum Fusion**: PCA dimensionality reduction followed by Linear SVM and a PennyLane Variational Quantum Circuit (VQC).
-- 🌲 **Gradient Boosting**: XGBoost classifiers on both CNN and Swin Transformer feature representations.
-- 🏗️ **Two-Level Stacking Ensemble (`src/models/integrated_hybrid.py`)**: Level-2 Logistic Regression meta-learner combining Level-1 probabilities.
-- 📊 **Comprehensive Evaluation & XAI (`src/analysis.py`)**: Accuracy, Precision, Recall, F1, ROC-AUC, PR-AUC, Expected Calibration Error (ECE), Temperature Scaling, Brier Score, Reliability Diagrams, Confusion Matrix, McNemar's Test, OOD Robustness (cloud noise, blur, low-resolution), Inference Latency/Memory Profiling, SHAP, and SLIC Superpixel XAI.
+**Total**: 785 images (70% Train / 15% Validation / 15% Test, stratified split).
+
+---
+
+## Architecture
+
+1. **CNN Feature Extraction (`src/models/cnn.py`)**:
+   - 8-layer ConvNet with Batch Normalization, GELU activations, and Global Average Pooling, producing a 512-dimensional feature vector.
+   - **PCA + Convex-Quantum Fusion**: Reduces 512-D CNN features to `N_QUBITS = 4` dimensions via PCA, then feeds them into:
+     - **Linear SVM** (`LinearSVC` with `CalibratedClassifierCV`)
+     - **Variational Quantum Circuit (VQC)** (`src/models/quantum_layer.py` using PennyLane `default.qubit` with angle encoding, 2 variational layers, and Pauli-Z measurements)
+   - **CNN-XGBoost**: Gradient-boosted trees (`XGBClassifier`, 200 estimators, `max_depth=5`) trained on the 512-D CNN features.
+2. **Transformer Feature Extraction (`src/models/transformer.py`)**:
+   - Pretrained **Swin Transformer** (`swin_tiny_patch4_window7_224` via `timm`; also supports `vit_base_patch16_224` and `deit_small_patch16_224`).
+   - Evaluated with both a fine-tuned classification head and **Transformer-XGBoost** (`XGBClassifier` on Swin features).
+3. **Two-Level Stacking Ensemble (`src/models/integrated_hybrid.py`)**:
+   - **Level 1**: Outputs probability distributions from Convex-Quantum Fusion, CNN-XGBoost, Swin Transformer Head, and Transformer-XGBoost.
+   - **Level 2**: `LogisticRegression` meta-learner trained on Level-1 validation probabilities to produce the final disaster class prediction.
+
+---
 
 ## Satellite Datasets Used
 
 - **Cyclone, Wildfire, Flood & Earthquake**: https://www.kaggle.com/datasets/rupakroy/cyclone-wildfire-flood-earthquake-database
 - **Wildfire (Satellite)**: https://www.kaggle.com/datasets/abdelghaniaaba/wildfire-prediction-dataset
 - **Earthquake / Damaged Buildings (Satellite)**: https://www.kaggle.com/datasets/mehrael/damaged-buildings-dataset
+
+---
 
 ## Project Structure
 
@@ -34,7 +52,7 @@ quantum-swin-disaster-net/
 │   ├── processed/                    # Processed satellite image dataset (785 images, 7 classes)
 │   └── utils/                        # Data preparation & Kaggle download scripts
 ├── src/
-│   ├── config.py                     # Global config (seed, paths, hyperparams)
+│   ├── config.py                     # Global config (seed=42, paths, hyperparams)
 │   ├── dataset.py                    # PyTorch Dataset + augmentations
 │   ├── analysis.py                   # Metrics, calibration, McNemar, OOD, profiling, XAI
 │   └── models/
@@ -52,12 +70,15 @@ quantum-swin-disaster-net/
 │           ├── reliability_diagram.png
 │           └── superpixel_xai.png
 ├── documents/                        # Project PDFs, specs, and markdown docs
+├── useless/                          # Archived demo scripts and templates
 ├── train_integrated_hybrid.py        # End-to-end hybrid training script
 ├── evaluate_comprehensive.py         # Full ablation, calibration, OOD & XAI suite
 └── requirements.txt                  # Dependencies
 ```
 
-## Quick Start
+---
+
+## Installation & Quick Start
 
 ```bash
 # 1. Clone repository
@@ -76,9 +97,23 @@ pip install timm xgboost shap lime statsmodels scikit-image
 python evaluate_comprehensive.py
 ```
 
+---
+
+## Configuration (`src/config.py`)
+
+- `IMG_SIZE = 224` (RGB)
+- `NUM_CLASSES = 7`
+- `BATCH_SIZE = 16`, `NUM_WORKERS = 0`
+- `BASE_LR = 3e-4`, `WEIGHT_DECAY = 1e-4`
+- `N_QUBITS = 4`, `N_Q_LAYERS = 2`
+- `SVM_C = 0.5`
+- `SEED = 42` (deterministic PyTorch & NumPy)
+
+---
+
 ## Experimental Results (785 Satellite Images, 7 Classes)
 
-### Ablation Study (Test Set)
+### 1. Ablation Study (Test Set)
 
 | Model / Branch | Accuracy | Precision | Recall | F1 Score | ROC-AUC (Macro) | PR-AUC (Macro) | ECE | Brier Score |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -89,10 +124,23 @@ python evaluate_comprehensive.py
 | **Swin Transformer Alone** | **100.00%** | **100.00%** | **100.00%** | **100.00%** | **1.0000** | **1.0000** | **0.0459** | **0.0150** |
 | **Two-Level Integrated Hybrid** | **99.16%** | **99.20%** | **99.16%** | **99.16%** | **1.0000** | **1.0000** | 0.0965 | 0.0330 |
 
-### Calibration, Significance & Robustness
-- **Temperature Scaling** ($T = 0.1965$): Reduced ECE from **0.0965** to **0.0072**.
-- **McNemar's Test (Hybrid vs. CNN)**: $\chi^2 = 27.03$, $p = 2.00 \times 10^{-7}$ (statistically significant).
-- **OOD Robustness**: Cloud Noise **100.0%**, Blur **93.75%**, Low-Resolution **100.0%**.
-- **SHAP (Level-2 Meta-Learner)**: Mean $|\text{SHAP}| = 0.0621$.
-- **Inference Latency (single sample on CPU)**: CNN `398.68 ms`, Swin Transformer `186.10 ms`, VQC `130.53 ms`.
+### 2. Confidence Calibration & Statistical Significance
+- **Temperature Scaling** ($T = 0.1965$): Reduced Expected Calibration Error (ECE) from **0.0965** to **0.0072**.
+- **McNemar's Paired Test (Hybrid vs. CNN)**: $\chi^2 = 27.03$, $p = 2.00 \times 10^{-7}$ (statistically significant improvement over CNN baseline).
+- **McNemar's Paired Test (Hybrid vs. Swin)**: $\chi^2 = 0.00$, $p = 1.00$.
 
+### 3. OOD / Noise Robustness Testing
+- **Cloud / Gaussian Noise**: `100.0%` accuracy
+- **Gaussian Blur ($\sigma = 2.0$)**: `93.75%` accuracy
+- **Low-Resolution Downsampling (56×56 → 224×224)**: `100.0%` accuracy
+
+### 4. Inference Latency & Memory Profiling (Single Sample, CPU)
+- **CNN**: `398.68 ms` (`0.0028 MB` peak)
+- **Swin Transformer**: `186.10 ms` (`0.0052 MB` peak)
+- **Variational Quantum Circuit (VQC)**: `130.53 ms` (`0.0506 MB` peak)
+
+### 5. Explainable AI (XAI) & Visualizations
+- **SHAP (Level-2 Meta-Learner)**: Mean $|\text{SHAP}| = 0.0621$.
+- **Confusion Matrix**: `experiments/results/figures/confusion_matrix.png`
+- **Reliability Diagram**: `experiments/results/figures/reliability_diagram.png`
+- **SLIC Superpixel Perturbation Map**: `experiments/results/figures/superpixel_xai.png`
