@@ -37,8 +37,8 @@ for dir_path in [DATA_DIR, RAW_DIR, RESULTS_DIR, FIGURES_DIR, CHECKPOINTS_DIR]:
 # ----------------------------------------------------------------------
 IMG_SIZE = 224                     # 224×224 RGB (standard for CNN)
 NUM_CLASSES = 7                    # Flood, Fire, Earthquake, Cyclone, Landslide, Normal, disaster_dataset
-BATCH_SIZE = 64
-NUM_WORKERS = 4
+BATCH_SIZE = 16
+NUM_WORKERS = 0
 
 # ----------------------------------------------------------------------
 # Optimisation
