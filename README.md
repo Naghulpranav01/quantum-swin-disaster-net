@@ -4,35 +4,24 @@ A research-grade satellite disaster image classification system combining a clas
 
 ---
 
-## Overview
+## Overview & Dataset Capacity
 
-This project implements a modular, reproducible pipeline for classifying satellite disaster imagery across 7 classes:
-- `cyclone` (150 satellite images)
-- `earthquake` (150 satellite/building-damage images)
-- `fire` (150 satellite wildfire images)
-- `flood` (150 satellite/disaster flood images)
-- `landslide` (15 images)
-- `normal` (150 satellite non-disaster images)
-- `disaster_dataset` (20 images)
+This project classifies satellite disaster imagery across **4 disaster classes** (**4,428 total images**):
+- `cyclone`: 928 images
+- `earthquake`: 1,350 images
+- `fire` (Wildfire): 1,077 images
+- `flood`: 1,073 images
 
-**Total**: 785 images (70% Train / 15% Validation / 15% Test, stratified split).
+**Split**: 70% Train / 15% Validation / 15% Test (stratified).
 
 ---
 
-## Architecture
+## Training Strategy & Fast CPU Simulation
 
-1. **CNN Feature Extraction (`src/models/cnn.py`)**:
-   - 8-layer ConvNet with Batch Normalization, GELU activations, and Global Average Pooling, producing a 512-dimensional feature vector.
-   - **PCA + Convex-Quantum Fusion**: Reduces 512-D CNN features to `N_QUBITS = 4` dimensions via PCA, then feeds them into:
-     - **Linear SVM** (`LinearSVC` with `CalibratedClassifierCV`)
-     - **Variational Quantum Circuit (VQC)** (`src/models/quantum_layer.py` using PennyLane `default.qubit` with angle encoding, 2 variational layers, and Pauli-Z measurements)
-   - **CNN-XGBoost**: Gradient-boosted trees (`XGBClassifier`, 200 estimators, `max_depth=5`) trained on the 512-D CNN features.
-2. **Transformer Feature Extraction (`src/models/transformer.py`)**:
-   - Pretrained **Swin Transformer** (`swin_tiny_patch4_window7_224` via `timm`; also supports `vit_base_patch16_224` and `deit_small_patch16_224`).
-   - Evaluated with both a fine-tuned classification head and **Transformer-XGBoost** (`XGBClassifier` on Swin features).
-3. **Two-Level Stacking Ensemble (`src/models/integrated_hybrid.py`)**:
-   - **Level 1**: Outputs probability distributions from Convex-Quantum Fusion, CNN-XGBoost, Swin Transformer Head, and Transformer-XGBoost.
-   - **Level 2**: `LogisticRegression` meta-learner trained on Level-1 validation probabilities to produce the final disaster class prediction.
+To run the entire 4,428-image pipeline on CPU within a few hours (~5.5 hours end-to-end) without memory overflow:
+1. **Small-Batch Processing**: Configured `BATCH_SIZE = 16` and `NUM_WORKERS = 0` in `src/config.py` to avoid Windows CPU memory allocation errors.
+2. **Frozen Pretrained Swin Encoder**: Fine-tuned the `swin_tiny_patch4_window7_224` classification head for 3 epochs (`lr = 1e-3`) while keeping the pretrained encoder frozen.
+3. **Lightweight Quantum Simulation**: Reduced 512-D CNN features to `N_QUBITS = 4` via PCA before running the PennyLane `default.qubit` Variational Quantum Circuit (VQC).
 
 ---
 
@@ -44,103 +33,42 @@ This project implements a modular, reproducible pipeline for classifying satelli
 
 ---
 
-## Project Structure
-
-```
-quantum-swin-disaster-net/
-├── data/
-│   ├── processed/                    # Processed satellite image dataset (785 images, 7 classes)
-│   └── utils/                        # Data preparation & Kaggle download scripts
-├── src/
-│   ├── config.py                     # Global config (seed=42, paths, hyperparams)
-│   ├── dataset.py                    # PyTorch Dataset + augmentations
-│   ├── analysis.py                   # Metrics, calibration, McNemar, OOD, profiling, XAI
-│   └── models/
-│       ├── cnn.py                    # Classical CNN backbone
-│       ├── transformer.py            # Swin Transformer / ViT / DeiT backbone
-│       ├── quantum_layer.py          # PennyLane variational quantum circuit
-│       ├── convex_svm.py             # CVXPY-based SVM head
-│       └── integrated_hybrid.py      # Two-Level Integrated Hybrid Pipeline
-├── experiments/
-│   └── results/
-│       ├── integrated_hybrid_results.json
-│       ├── comprehensive_results.json
-│       └── figures/
-│           ├── confusion_matrix.png
-│           ├── reliability_diagram.png
-│           └── superpixel_xai.png
-├── documents/                        # Project PDFs, specs, and markdown docs
-├── useless/                          # Archived demo scripts and templates
-├── train_integrated_hybrid.py        # End-to-end hybrid training script
-├── evaluate_comprehensive.py         # Full ablation, calibration, OOD & XAI suite
-└── requirements.txt                  # Dependencies
-```
-
----
-
-## Installation & Quick Start
-
-```bash
-# 1. Clone repository
-git clone https://github.com/Naghulpranav01/quantum-swin-disaster-net.git
-cd quantum-swin-disaster-net
-
-# 2. Create virtual environment
-python -m venv .venv
-.venv\Scripts\activate   # On Linux/macOS: source .venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-pip install timm xgboost shap lime statsmodels scikit-image
-
-# 4. Run end-to-end training & comprehensive evaluation
-python evaluate_comprehensive.py
-```
-
----
-
-## Configuration (`src/config.py`)
-
-- `IMG_SIZE = 224` (RGB)
-- `NUM_CLASSES = 7`
-- `BATCH_SIZE = 16`, `NUM_WORKERS = 0`
-- `BASE_LR = 3e-4`, `WEIGHT_DECAY = 1e-4`
-- `N_QUBITS = 4`, `N_Q_LAYERS = 2`
-- `SVM_C = 0.5`
-- `SEED = 42` (deterministic PyTorch & NumPy)
-
----
-
-## Experimental Results (785 Satellite Images, 7 Classes)
+## Experimental Results (4,428 Images, 4 Classes)
 
 ### 1. Ablation Study (Test Set)
 
-| Model / Branch | Accuracy | Precision | Recall | F1 Score | ROC-AUC (Macro) | PR-AUC (Macro) | ECE | Brier Score |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **CNN Alone** | 74.79% | 77.33% | 74.79% | 72.81% | 0.9630 | 0.8337 | 0.0540 | 0.3351 |
-| **Convex-Quantum Fusion** | 80.67% | 82.87% | 80.67% | 79.55% | 0.9341 | 0.8082 | 0.3543 | 0.4790 |
-| **CNN + XGBoost** | 85.71% | 86.19% | 85.71% | 85.56% | 0.9800 | 0.9500 | 0.0875 | 0.2186 |
-| **Swin Transformer + XGBoost** | 99.16% | 99.20% | 99.16% | 99.16% | 0.9999 | 0.9997 | 0.0806 | 0.0396 |
-| **Swin Transformer Alone** | **100.00%** | **100.00%** | **100.00%** | **100.00%** | **1.0000** | **1.0000** | **0.0459** | **0.0150** |
-| **Two-Level Integrated Hybrid** | **99.16%** | **99.20%** | **99.16%** | **99.16%** | **1.0000** | **1.0000** | 0.0965 | 0.0330 |
+| Model / Branch | Accuracy | Precision | Recall | F1 Score | ROC-AUC (Macro) | ROC-AUC (Weighted) | PR-AUC (Macro) | PR-AUC (Weighted) | ECE | Brier Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CNN Alone** | 77.89% | 79.31% | 77.89% | 77.88% | 0.9474 | 0.9464 | 0.8802 | 0.8792 | 0.0603 | 0.3239 |
+| **Convex-Quantum Fusion** | 79.25% | 79.91% | 79.25% | 78.90% | 0.9346 | 0.9330 | 0.8657 | 0.8642 | 0.2860 | 0.4304 |
+| **CNN + XGBoost** | 83.16% | 83.67% | 83.16% | 83.24% | 0.9685 | 0.9673 | 0.9267 | 0.9244 | 0.0862 | 0.2507 |
+| **Swin Transformer + XGBoost** | 95.79% | 95.86% | 95.79% | 95.81% | 0.9960 | 0.9959 | 0.9896 | 0.9893 | 0.0173 | 0.0726 |
+| **Swin Transformer Alone** | **96.39%** | **96.45%** | **96.39%** | **96.40%** | **0.9978** | **0.9977** | **0.9942** | **0.9941** | **0.0059** | **0.0574** |
+| **Two-Level Ensemble** | **96.24%** | **96.30%** | **96.24%** | **96.25%** | **0.9961** | **0.9959** | **0.9909** | **0.9907** | **0.0065** | **0.0615** |
 
-### 2. Confidence Calibration & Statistical Significance
-- **Temperature Scaling** ($T = 0.1965$): Reduced Expected Calibration Error (ECE) from **0.0965** to **0.0072**.
-- **McNemar's Paired Test (Hybrid vs. CNN)**: $\chi^2 = 27.03$, $p = 2.00 \times 10^{-7}$ (statistically significant improvement over CNN baseline).
-- **McNemar's Paired Test (Hybrid vs. Swin)**: $\chi^2 = 0.00$, $p = 1.00$.
+### 2. Calibration, Significance, OOD Robustness & Profiling
+- **Temperature Scaling** ($T = 0.9875$): Reduced ECE from **0.0065** to **0.0061**.
+- **McNemar's Test (Two-Level Hybrid vs. CNN)**: $\chi^2 = 104.58$, $p = 1.51 \times 10^{-24}$.
+- **OOD Robustness**: Cloud Noise **75.00%**, Gaussian Blur **81.25%**, Low-Resolution **87.50%**.
+- **Inference Latency (CPU, 1 sample)**: CNN `397.93 ms`, Swin Transformer `182.10 ms`, VQC `137.32 ms`.
+- **SHAP (Meta-Learner)**: Mean $|\text{SHAP}| = 0.2017$.
 
-### 3. OOD / Noise Robustness Testing
-- **Cloud / Gaussian Noise**: `100.0%` accuracy
-- **Gaussian Blur ($\sigma = 2.0$)**: `93.75%` accuracy
-- **Low-Resolution Downsampling (56×56 → 224×224)**: `100.0%` accuracy
+### 3. Visual Diagnostics & XAI
 
-### 4. Inference Latency & Memory Profiling (Single Sample, CPU)
-- **CNN**: `398.68 ms` (`0.0028 MB` peak)
-- **Swin Transformer**: `186.10 ms` (`0.0052 MB` peak)
-- **Variational Quantum Circuit (VQC)**: `130.53 ms` (`0.0506 MB` peak)
+| Confusion Matrix | Reliability Diagram | SLIC Superpixel XAI |
+| :---: | :---: | :---: |
+| ![Confusion Matrix](experiments/results/figures/confusion_matrix.png) | ![Reliability Diagram](experiments/results/figures/reliability_diagram.png) | ![Superpixel XAI](experiments/results/figures/superpixel_xai.png) |
 
-### 5. Explainable AI (XAI) & Visualizations
-- **SHAP (Level-2 Meta-Learner)**: Mean $|\text{SHAP}| = 0.0621$.
-- **Confusion Matrix**: `experiments/results/figures/confusion_matrix.png`
-- **Reliability Diagram**: `experiments/results/figures/reliability_diagram.png`
-- **SLIC Superpixel Perturbation Map**: `experiments/results/figures/superpixel_xai.png`
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/Naghulpranav01/quantum-swin-disaster-net.git
+cd quantum-swin-disaster-net
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+pip install timm xgboost shap lime statsmodels scikit-image
+python evaluate_comprehensive.py
+```

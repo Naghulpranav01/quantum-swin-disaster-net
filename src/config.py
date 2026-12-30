@@ -36,7 +36,7 @@ for dir_path in [DATA_DIR, RAW_DIR, RESULTS_DIR, FIGURES_DIR, CHECKPOINTS_DIR]:
 # Dataset parameters
 # ----------------------------------------------------------------------
 IMG_SIZE = 224                     # 224×224 RGB (standard for CNN)
-NUM_CLASSES = 7                    # Flood, Fire, Earthquake, Cyclone, Landslide, Normal, disaster_dataset
+NUM_CLASSES = 4                    # Cyclone, Earthquake, Fire, Flood
 BATCH_SIZE = 16
 NUM_WORKERS = 0
 
@@ -52,7 +52,7 @@ MAX_EPOCHS = 120
 # ----------------------------------------------------------------------
 # Dataset class names
 # ----------------------------------------------------------------------
-CLASS_NAMES = ['Flood', 'Fire', 'Earthquake', 'Cyclone', 'Landslide', 'Normal', 'DisasterDataset']
+CLASS_NAMES = ['Cyclone', 'Earthquake', 'Fire', 'Flood']
 
 # ----------------------------------------------------------------------
 # Available models
