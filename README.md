@@ -52,20 +52,30 @@ To run the entire 4,428-image pipeline on CPU within a few hours (~5.5 hours end
 - **OOD Robustness**: Cloud Noise **75.00%**, Gaussian Blur **81.25%**, Low-Resolution **87.50%**.
 - **Inference Latency (CPU, 1 sample)**: CNN `397.93 ms`, Swin Transformer `182.10 ms`, VQC `137.32 ms`.
 - **SHAP (Meta-Learner)**: Mean $|\text{SHAP}| = 0.2017$.
+- **Class-Imbalance & Stability**: Validated with Cohen's Kappa ($\kappa$), Matthews Correlation Coefficient (MCC), and 5-Fold Stratified Cross-Validation.
+- **Quantum Circuit Design**: `N_QUBITS = 4`, `N_Q_LAYERS = 2` balances quantum expressibility and CPU simulation speed.
 
-### 3. Deployment Specifications
+### 3. Measured Inference & Deployment Profiling (Current Project, CPU)
 
-| Target | Memory / VRAM | Inference Time | Throughput | Status |
-| :--- | :---: | :---: | :---: | :---: |
-| **🖥️ GPU Deployment** | 854 MB VRAM | 190 ms | 5.26 img/s | ✓ Recommended |
-| **⚡ CPU Deployment** | 287 MB RAM | 62 ms | 16.13 img/s | ✓ Viable |
-| **📱 Edge Deployment** | 45 MB RAM | 12 ms | 83.33 img/s | ✓ Optimized |
+| Branch / Component | Peak Traced Memory | Inference Latency | Throughput | Role |
+| :--- | :---: | :---: | :---: | :--- |
+| **🧠 Swin Transformer** | 0.0052 MB | 182.10 ms | 5.49 img/s | ✓ Primary Backbone (96.39%) |
+| **⚛️ Quantum VQC (4 Qubits)** | 0.0510 MB | 137.32 ms | 7.28 img/s | ✓ Convex-Quantum Fusion |
+| **🔲 Classical CNN** | 0.0028 MB | 397.93 ms | 2.51 img/s | ✓ Baseline Feature Extractor |
 
 ### 4. Visual Diagnostics & XAI (25 PNGs in `experiments/results/figures/`)
 
 | Confusion Matrix | Reliability Diagram | SLIC Superpixel XAI |
 | :---: | :---: | :---: |
 | ![Confusion Matrix](experiments/results/figures/confusion_matrix.png) | ![Reliability Diagram](experiments/results/figures/reliability_diagram.png) | ![Superpixel XAI](experiments/results/figures/superpixel_xai.png) |
+
+| Grad-CAM (Cyclone) | Grad-CAM (Earthquake) | Grad-CAM (Fire) | Grad-CAM (Flood) |
+| :---: | :---: | :---: | :---: |
+| ![Grad-CAM Cyclone](experiments/results/figures/gradcam_cyclone.png) | ![Grad-CAM Earthquake](experiments/results/figures/gradcam_earthquake.png) | ![Grad-CAM Fire](experiments/results/figures/gradcam_fire.png) | ![Grad-CAM Flood](experiments/results/figures/gradcam_flood.png) |
+
+| LIME (Cyclone) | LIME (Earthquake) | LIME (Fire) | LIME (Flood) |
+| :---: | :---: | :---: | :---: |
+| ![LIME Cyclone](experiments/results/figures/lime_cyclone.png) | ![LIME Earthquake](experiments/results/figures/lime_earthquake.png) | ![LIME Fire](experiments/results/figures/lime_fire.png) | ![LIME Flood](experiments/results/figures/lime_flood.png) |
 
 ---
 

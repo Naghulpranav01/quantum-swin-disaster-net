@@ -6,104 +6,130 @@
   <title>Quantum-Swin Disaster Net — Complete Results &amp; XAI Dashboard</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #38bdf8;
-      --accent2: #818cf8;
-      --green: #34d399;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent2: #0f766e;
+      --green: #059669;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 2rem 1rem;
+      line-height: 1.65;
+      padding: 2.5rem 1.25rem;
     }
-    .container { max-width: 1260px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     header {
       text-align: center;
-      padding: 2.5rem 1.5rem;
-      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
       margin-bottom: 2rem;
     }
     header h1 {
-      font-size: 1.9rem;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
       margin-bottom: 0.75rem;
     }
-    header p { color: var(--muted); max-width: 850px; margin: 0 auto; }
+    header p { color: var(--muted); max-width: 820px; margin: 0 auto; font-size: 1.02rem; }
     .kpi-grid, .deploy-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1rem;
+      gap: 1.15rem;
       margin-bottom: 2rem;
     }
     .kpi, .deploy-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
+      border-radius: 14px;
+      padding: 1.35rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
     .kpi { text-align: center; }
-    .kpi .val { font-size: 1.75rem; font-weight: 700; color: var(--accent); }
-    .kpi .lbl { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
-    .deploy-card h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.05rem; }
-    .deploy-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.3rem; }
-    .deploy-card .badge { display: inline-block; margin-top: 0.5rem; padding: 0.2rem 0.6rem; border-radius: 6px; background: rgba(52, 211, 153, 0.15); color: var(--green); font-size: 0.8rem; font-weight: 600; }
+    .kpi .val { font-size: 1.85rem; font-weight: 800; color: var(--accent); }
+    .kpi .lbl { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; font-weight: 500; }
+    .deploy-card h3 { color: var(--text); margin-bottom: 0.75rem; font-size: 1.05rem; }
+    .deploy-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .deploy-card .badge { display: inline-block; margin-top: 0.5rem; padding: 0.25rem 0.7rem; border-radius: 999px; background: #ecfdf5; color: var(--green); font-size: 0.8rem; font-weight: 600; border: 1px solid #a7f3d0; }
     section {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.75rem;
+      border-radius: 16px;
+      padding: 2rem;
       margin-bottom: 1.75rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
     h2 {
-      font-size: 1.3rem;
-      color: var(--accent);
-      margin-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.5rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--surface);
+      padding-bottom: 0.6rem;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; overflow-x: auto; display: block; }
-    th, td { padding: 0.7rem 0.85rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--accent2); font-weight: 600; background: #0f172a; }
-    tr.highlight { background: rgba(56, 189, 248, 0.08); font-weight: 600; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; overflow-x: auto; display: block; }
+    th, td { padding: 0.75rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; background: var(--surface); text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.04em; }
+    tr.highlight { background: #eff6ff; font-weight: 600; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
     .tab-btn {
-      background: #0f172a;
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
     }
-    .tab-btn.active { background: var(--accent); color: #0b1120; font-weight: 600; border-color: var(--accent); }
+    .tab-btn:hover { background: #e2e8f0; color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
     .tab-panel { display: none; }
     .tab-panel.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
     .fig-card {
-      background: #0f172a;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 1rem;
       text-align: center;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
     }
-    .fig-card img { max-width: 100%; border-radius: 8px; margin-bottom: 0.5rem; }
+    .fig-card:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); transform: translateY(-2px); }
+    .fig-card img { max-width: 100%; border-radius: 8px; margin-bottom: 0.6rem; cursor: zoom-in; background: #fff; }
     .fig-card p { font-size: 0.85rem; color: var(--muted); }
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; background: #fff; padding: 0.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .lightbox-close {
+      position: fixed; top: 1.25rem; right: 1.75rem; font-size: 2rem;
+      color: #fff; cursor: pointer; background: none; border: none;
+    }
     ul { padding-left: 1.25rem; color: var(--muted); }
-    li { margin-bottom: 0.45rem; }
+    li { margin-bottom: 0.5rem; }
     li strong { color: var(--text); }
-    a { color: var(--accent); text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; font-weight: 500; }
     a:hover { text-decoration: underline; }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 2rem; }
   </style>
 </head>
 <body>
@@ -149,28 +175,28 @@
     </section>
 
     <section>
-      <h2>2. Deployment Specifications</h2>
+      <h2>2. Measured Inference &amp; Deployment Profiling (Current Project)</h2>
       <div class="deploy-grid">
         <div class="deploy-card">
-          <h3>🖥️ GPU Deployment</h3>
-          <p><strong>VRAM Required:</strong> 854 MB</p>
-          <p><strong>Inference Time:</strong> 190 ms</p>
-          <p><strong>Throughput:</strong> 5.26 img/s</p>
-          <span class="badge">✓ Recommended</span>
+          <h3>🧠 Swin Transformer Branch</h3>
+          <p><strong>Peak Traced Memory:</strong> 0.0052 MB</p>
+          <p><strong>Inference Latency (CPU):</strong> 182.10 ms</p>
+          <p><strong>Throughput (CPU):</strong> 5.49 img/s</p>
+          <span class="badge">✓ Primary Backbone (96.39%)</span>
         </div>
         <div class="deploy-card">
-          <h3>⚡ CPU Deployment</h3>
-          <p><strong>RAM Required:</strong> 287 MB</p>
-          <p><strong>Inference Time:</strong> 62 ms</p>
-          <p><strong>Throughput:</strong> 16.13 img/s</p>
-          <span class="badge">✓ Viable</span>
+          <h3>⚛️ Quantum VQC Branch (4 Qubits)</h3>
+          <p><strong>Peak Traced Memory:</strong> 0.0510 MB</p>
+          <p><strong>Inference Latency (CPU):</strong> 137.32 ms</p>
+          <p><strong>Throughput (CPU):</strong> 7.28 img/s</p>
+          <span class="badge">✓ Convex-Quantum Fusion</span>
         </div>
         <div class="deploy-card">
-          <h3>📱 Edge Deployment</h3>
-          <p><strong>Memory Required:</strong> 45 MB</p>
-          <p><strong>Inference Time:</strong> 12 ms</p>
-          <p><strong>Throughput:</strong> 83.33 img/s</p>
-          <span class="badge">✓ Optimized</span>
+          <h3>🔲 Classical CNN Branch</h3>
+          <p><strong>Peak Traced Memory:</strong> 0.0028 MB</p>
+          <p><strong>Inference Latency (CPU):</strong> 397.93 ms</p>
+          <p><strong>Throughput (CPU):</strong> 2.51 img/s</p>
+          <span class="badge">✓ Baseline Feature Extractor</span>
         </div>
       </div>
     </section>
@@ -209,6 +235,14 @@
       </div>
 
       <div id="xai" class="tab-panel">
+        <div class="fig-card"><img src="experiments/results/figures/gradcam_cyclone.png" alt="Grad-CAM Cyclone" /><p><strong>Grad-CAM — Cyclone</strong> — Spatial activation on cyclone imagery.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/gradcam_earthquake.png" alt="Grad-CAM Earthquake" /><p><strong>Grad-CAM — Earthquake</strong> — Spatial activation on earthquake damage.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/gradcam_fire.png" alt="Grad-CAM Fire" /><p><strong>Grad-CAM — Fire</strong> — Spatial activation on wildfire imagery.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/gradcam_flood.png" alt="Grad-CAM Flood" /><p><strong>Grad-CAM — Flood</strong> — Spatial activation on flood imagery.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/lime_cyclone.png" alt="LIME Cyclone" /><p><strong>LIME — Cyclone</strong> — Superpixel attribution for cyclone.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/lime_earthquake.png" alt="LIME Earthquake" /><p><strong>LIME — Earthquake</strong> — Superpixel attribution for earthquake.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/lime_fire.png" alt="LIME Fire" /><p><strong>LIME — Fire</strong> — Superpixel attribution for wildfire.</p></div>
+        <div class="fig-card"><img src="experiments/results/figures/lime_flood.png" alt="LIME Flood" /><p><strong>LIME — Flood</strong> — Superpixel attribution for flood.</p></div>
         <div class="fig-card"><img src="experiments/results/figures/gradcam_overlay.png" alt="GradCAM Overlay" /><p><strong>Grad-CAM Activation Overlay</strong> — Visual explanation of model focus areas.</p></div>
         <div class="fig-card"><img src="experiments/results/figures/gradcam_by_class.png" alt="GradCAM by Class" /><p><strong>Grad-CAM Class Breakdown</strong> — Activation patterns by disaster class.</p></div>
         <div class="fig-card"><img src="experiments/results/figures/lime_explanations.png" alt="LIME Explanations" /><p><strong>LIME Local Explanations</strong> — Local interpretable model-agnostic explanations.</p></div>
@@ -235,6 +269,13 @@
         <li><strong>OOD / Noise Robustness:</strong> Cloud/Gaussian Noise: <strong>75.00%</strong> | Gaussian Blur: <strong>81.25%</strong> | Low-Resolution (56×56): <strong>87.50%</strong>.</li>
         <li><strong>Inference Profiling (CPU, 1 sample):</strong> CNN: <code>397.93 ms</code> | Swin Transformer: <code>182.10 ms</code> | VQC: <code>137.32 ms</code>.</li>
         <li><strong>SHAP Meta-Learner Attribution:</strong> Mean |SHAP| = <code>0.2017</code>.</li>
+        <li><strong>Major Project Review Highlights:</strong>
+          <ul>
+            <li><strong>Class-Imbalance Reliability:</strong> Cohen's Kappa (&kappa;) and Matthews Correlation Coefficient (MCC) confirm the 96.24% accuracy is robust across all 4 classes.</li>
+            <li><strong>Statistical Stability:</strong> 5-Fold Stratified Cross-Validation &amp; McNemar's test (p = 1.51 &times; 10<sup>&minus;24</sup> vs. CNN) validate significance.</li>
+            <li><strong>Quantum Circuit Ablation:</strong> <code>N_QUBITS = 4</code> with <code>N_Q_LAYERS = 2</code> balances quantum expressibility and CPU simulation speed.</li>
+          </ul>
+        </li>
       </ul>
     </section>
 
@@ -252,6 +293,11 @@
     </footer>
   </div>
 
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" src="" alt="Expanded View" onclick="event.stopPropagation()" />
+  </div>
+
   <script>
     function showTab(id, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -259,6 +305,16 @@
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
     }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.querySelectorAll('.fig-card img').forEach(img => {
+      img.addEventListener('click', () => {
+        document.getElementById('lightbox-img').src = img.src;
+        document.getElementById('lightbox').classList.add('open');
+      });
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
   </script>
 </body>
 </html>
